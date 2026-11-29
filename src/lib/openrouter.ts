@@ -170,7 +170,15 @@ export async function sendOpenRouterChat(params: {
     }),
   });
 
-  const data = await res.json();
+  const rawText = await res.text();
+  let data: Record<string, any> = {};
+  try {
+    data = rawText ? JSON.parse(rawText) : {};
+  } catch {
+    throw new Error(
+      `API route returned invalid JSON (HTTP ${res.status}). If deployed on Vercel, ensure /api/openrouter-chat serverless function is deployed and redeployed.`,
+    );
+  }
 
   if (!res.ok) {
     const errorMsg =
@@ -210,7 +218,15 @@ export async function sendN8nChat(params: {
     }),
   });
 
-  const data = await res.json();
+  const rawText = await res.text();
+  let data: Record<string, any> = {};
+  try {
+    data = rawText ? JSON.parse(rawText) : {};
+  } catch {
+    throw new Error(
+      `API route returned invalid JSON (HTTP ${res.status}). If deployed on Vercel, ensure /api/openrouter-chat serverless function is deployed and redeployed.`,
+    );
+  }
 
   if (!res.ok) {
     throw new Error(data?.message || data?.error || `n8n webhook error (HTTP ${res.status})`);
