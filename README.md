@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # React + TypeScript + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
@@ -73,3 +74,7 @@ export default defineConfig([
 ])
 
 ```
+=======
+# ChangeOrder-Radar
+An AI-powered construction change order management platform that helps teams analyze change requests, detect financial risks, track margin leakage, and streamline project decisions using AI automation and n8n workflows.
+>>>>>>> 2ef936e9f60f5b3d013de72e22ba7fa9b42d9276
