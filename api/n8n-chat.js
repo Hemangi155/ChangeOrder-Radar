@@ -1,10 +1,4 @@
-import type { IncomingMessage, ServerResponse } from 'node:http';
-
-interface VercelRequest extends IncomingMessage {
-  body?: Record<string, unknown>;
-}
-
-async function readJsonBody(req: VercelRequest): Promise<Record<string, unknown>> {
+async function readJsonBody(req) {
   if (req.body && typeof req.body === 'object') {
     return req.body;
   }
@@ -15,7 +9,7 @@ async function readJsonBody(req: VercelRequest): Promise<Record<string, unknown>
     });
     req.on('end', () => {
       try {
-        resolve(raw ? (JSON.parse(raw) as Record<string, unknown>) : {});
+        resolve(raw ? JSON.parse(raw) : {});
       } catch (err) {
         reject(err);
       }
@@ -24,7 +18,7 @@ async function readJsonBody(req: VercelRequest): Promise<Record<string, unknown>
   });
 }
 
-export default async function handler(req: VercelRequest, res: ServerResponse) {
+export default async function handler(req, res) {
   if (req.method !== 'POST') {
     res.statusCode = 405;
     res.setHeader('Content-Type', 'application/json');
@@ -65,7 +59,7 @@ export default async function handler(req: VercelRequest, res: ServerResponse) {
     });
 
     const data = await n8nResponse.text();
-    let jsonData: unknown;
+    let jsonData;
     try {
       jsonData = data ? JSON.parse(data) : null;
     } catch {
@@ -76,9 +70,7 @@ export default async function handler(req: VercelRequest, res: ServerResponse) {
       const errMessage =
         n8nResponse.status === 404
           ? 'n8n webhook returned 404. Please make sure your n8n workflow is set to Active (Published) in n8n Cloud.'
-          : (jsonData as { message?: string; error?: string })?.message ||
-            (jsonData as { message?: string; error?: string })?.error ||
-            `n8n webhook returned HTTP ${n8nResponse.status}`;
+          : jsonData?.message || jsonData?.error || `n8n webhook returned HTTP ${n8nResponse.status}`;
       res.statusCode = n8nResponse.status;
       res.setHeader('Content-Type', 'application/json');
       res.end(JSON.stringify({ error: 'N8N_WEBHOOK_ERROR', message: errMessage }));

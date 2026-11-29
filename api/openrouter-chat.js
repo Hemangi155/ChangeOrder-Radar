@@ -1,10 +1,4 @@
-import type { IncomingMessage, ServerResponse } from 'node:http';
-
-interface VercelRequest extends IncomingMessage {
-  body?: Record<string, unknown>;
-}
-
-async function readJsonBody(req: VercelRequest): Promise<Record<string, unknown>> {
+async function readJsonBody(req) {
   if (req.body && typeof req.body === 'object') {
     return req.body;
   }
@@ -15,7 +9,7 @@ async function readJsonBody(req: VercelRequest): Promise<Record<string, unknown>
     });
     req.on('end', () => {
       try {
-        resolve(raw ? (JSON.parse(raw) as Record<string, unknown>) : {});
+        resolve(raw ? JSON.parse(raw) : {});
       } catch (err) {
         reject(err);
       }
@@ -24,7 +18,7 @@ async function readJsonBody(req: VercelRequest): Promise<Record<string, unknown>
   });
 }
 
-export default async function handler(req: VercelRequest, res: ServerResponse) {
+export default async function handler(req, res) {
   if (req.method !== 'POST') {
     res.statusCode = 405;
     res.setHeader('Content-Type', 'application/json');
@@ -34,7 +28,7 @@ export default async function handler(req: VercelRequest, res: ServerResponse) {
 
   try {
     const parsed = await readJsonBody(req);
-    const headerKey = req.headers['x-openrouter-key'] as string | undefined;
+    const headerKey = req.headers['x-openrouter-key'];
     const customApiKey = typeof parsed.customApiKey === 'string' ? parsed.customApiKey : undefined;
     const openrouterApiKey = process.env.OPENROUTER_API_KEY || headerKey || customApiKey;
 
